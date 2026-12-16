@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gavri 2027 financial model</title>
-<meta name="claude:search" content="Interactive 2027 financial model for an ads helper sold to online stores. Change funnel rates, churn, prices, plan mix and monthly email, ad spend and cost inputs, and the monthly table, MRR chart, break-even month and goal checks recalculate. A revenue and unit economics planner set on a pale ledger page with navy money figures, a marigold highlight and a small drawn character.">
+<meta name="claude:search" content="Interactive 2027 financial model for an ads helper sold to online stores. Change entry offer, funnel rates, churn, prices, plan creatives, cost per creative and monthly email, ad spend and cost inputs, and the monthly table, MRR chart, break-even month and goal checks recalculate. A revenue and unit economics planner set on a pale ledger page with navy money figures, a marigold highlight and a small drawn character.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
@@ -73,6 +73,9 @@ tr.grp td{background:var(--bg);font:500 11px "JetBrains Mono",monospace;text-tra
 tr.key td{font-weight:600}
 td.m{color:var(--money)}
 td input{width:78px;min-height:36px;font-size:15px}
+.od{display:block;color:var(--muted);font-size:12px;white-space:normal;max-width:220px;font-weight:400}
+#offers td:first-child{white-space:normal;min-width:180px}
+button.use{min-height:36px;padding:0 12px}
 .note{font-size:13px;color:var(--muted);margin-top:12px}
 .copied{color:var(--ok);font-size:14px;align-self:center}
 @media(prefers-reduced-motion:no-preference){button{transition:background .15s}}
@@ -151,6 +154,15 @@ td input{width:78px;min-height:36px;font-size:15px}
 
 <section class="band" style="padding-top:0">
 <div class="wrap">
+<p class="lbl">Offers</p>
+<h2>Entry offers compared</h2>
+<p class="sub">Each row runs the whole year with that offer and the same funnel. Rates are estimates from the research on Notion page 4 until our own tests replace them. Press Use to drive the page with an offer.</p>
+<div class="scroll"><table id="offers"></table></div>
+</div>
+</section>
+
+<section class="band" style="padding-top:0">
+<div class="wrap">
 <p class="lbl">Inputs</p>
 <h2>Assumptions</h2>
 <p class="sub">Funnel rates apply every month. Funnel strength scales the outbound, paid, free-tool and organic rates together.</p>
@@ -172,38 +184,56 @@ td input{width:78px;min-height:36px;font-size:15px}
 {
 const M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const OFFERS=[
+['eur1','€1 first month','Pay €1, full price from month 2'],
+['mbg','30-day money-back','Full price up front, refund on request in 30 days'],
+['trial','14-day free trial','Card required, charged on day 14'],
+['preview','Free ads first, then €1','3 ads made for the store before signup, then the €1 month'],
+['combo','€1 month + money-back','€1 first month, and month 2 is refundable'],
+['pmbg','Free ads first, then money-back','3 ads made for the store, then full price with a 30-day refund'],
+['free','10 free ads, no card','Freemium-style start, pay to keep going']];
 const BASE={out:[900,1200,1500,1500,1500,1500,1500,1500,1500,1500,1500,600],
 paid:[0,500,500,600,600,600,900,900,900,900,900,900],
 leads:[0,0,60,100,120,140,160,180,200,200,200,100],
 seo:[0,100,200,400,600,1000,1300,1600,2000,2400,2700,3000],
 fixed:[575,625,625,970,970,970,1180,1180,1180,1180,1180,1180],
-reply:4,replyStart:30,cpc:1.2,clickStart:2.5,leadStart:5,seoStart:0.5,refRate:3,refFrom:4,conv:45,churnEarly:10,churnLate:5,ai:22,
-mix1:[55,38,7],mix2:[45,45,10],priceF:[29,69,139],priceS:[39,99,199],foundN:100,foundEnd:6,strength:100};
-const PRESETS={base:{},floor:{strength:60,conv:35,churnEarly:12,churnLate:6},stretch:{strength:140,conv:50,churnEarly:8,churnLate:4}};
-const KEY='gavri-fm-2027-v2';
+reply:4,replyStart:30,cpc:1.2,clickStart:2.5,leadStart:5,seoStart:0.5,refRate:3,refFrom:4,convX:100,churnEarly:10,churnLate:5,
+crCost:0.25,usage:40,payFee:3,allow:[100,250,600],
+mix1:[55,38,7],mix2:[45,45,10],priceF:[29,69,139],priceS:[39,99,199],foundN:100,foundEnd:6,strength:100,
+offer:'eur1',
+of:{eur1:{x:1,conv:45,delay:1,fee:1,use:25,drop:0},mbg:{x:0.55,conv:90,delay:0,fee:0,use:30,drop:25},trial:{x:1.1,conv:42,delay:1,fee:0,use:20,drop:0},preview:{x:1.25,conv:48,delay:1,fee:1,use:34,drop:0},combo:{x:1.1,conv:44,delay:1,fee:1,use:25,drop:0},pmbg:{x:0.69,conv:92,delay:0,fee:0,use:39,drop:18},free:{x:4,conv:10,delay:1,fee:0,use:10,drop:0}}};
+const PRESETS={base:{},floor:{strength:60,convX:78,churnEarly:12,churnLate:6},stretch:{strength:140,convX:111,churnEarly:8,churnLate:4}};
+const KEY='gavri-fm-2027-v5';
 const CH=[['out','Outbound','var(--money)'],['paid','Paid ads','var(--money2)'],['tools','Free tools','var(--money3)'],['seo','Search + AI answers','var(--accent)'],['ref','Referrals','var(--muted)']];
 const clone=o=>JSON.parse(JSON.stringify(o));
 let S=clone(BASE),hist=[],preset='base';
-try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v&&v.s){S={...clone(BASE),...v.s};preset=v.p||''}}catch(e){}
+try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v&&v.s){S={...clone(BASE),...v.s,of:{...clone(BASE).of,...(v.s.of||{})}};preset=v.p||''}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({s:S,p:preset}))}catch(e){}};
 const eur=v=>(v<-0.5?'-':'')+'€'+Math.round(Math.abs(v)).toLocaleString('en-US');
 const eurk=v=>Math.abs(v)>=1000?(v<0?'-':'')+'€'+(Math.abs(v)/1000).toFixed(1)+'k':eur(v);
 const n0=v=>Math.round(v).toLocaleString('en-US');
+const offerName=id=>(OFFERS.find(o=>o[0]===id)||OFFERS[0])[1];
 
-function run(s){
-const k=s.strength/100;let co=[],rows=[],prev=null,cum=0,cumPaid=0;
+function run(s,offerId){
+const oid=offerId||s.offer,o=s.of[oid]||s.of.eur1;
+const k=s.strength/100,conv=Math.min(98,o.conv*s.convX/100)/100;let co=[],rows=[],prev=null,cum=0,cumPaid=0;
 for(let m=0;m<12;m++){
 const act=prev?prev.active:0;
-const st={out:s.out[m]*s.reply/100*s.replyStart/100*k,paid:s.paid[m]/s.cpc*s.clickStart/100*k,tools:s.leads[m]*s.leadStart/100*k,seo:s.seo[m]*s.seoStart/100*k,ref:m+1>=s.refFrom?act*s.refRate/100:0};
-co=co.map(c=>({...c,n:c.n*(1-(c.age<3?s.churnEarly:s.churnLate)/100),age:c.age+1}));
-const np={};let tot=0;for(const [c] of CH){np[c]=prev?prev.st[c]*s.conv/100:0;tot+=np[c]}
+const base={out:s.out[m]*s.reply/100*s.replyStart/100*k,paid:s.paid[m]/s.cpc*s.clickStart/100*k,tools:s.leads[m]*s.leadStart/100*k,seo:s.seo[m]*s.seoStart/100*k,ref:m+1>=s.refFrom?act*s.refRate/100:0};
+const st={};for(const [c] of CH)st[c]=c==='ref'?base[c]:base[c]*o.x;
+co=co.map(c=>({...c,n:c.n*(1-(c.age<3?s.churnEarly:s.churnLate)/100)*(c.age===0?1-(o.drop||0)/100:1),age:c.age+1}));
+const np={};let tot=0;for(const [c] of CH){np[c]=o.delay?(prev?prev.st[c]*conv:0):st[c]*conv;tot+=np[c]}
 const found=cumPaid<s.foundN&&m+1<=s.foundEnd,mix=m<6?s.mix1:s.mix2,pr=found?s.priceF:s.priceS;
 const mixSum=mix.reduce((a,v)=>a+v,0)||1;
 const arpu=mix.reduce((a,v,i)=>a+v/mixSum*pr[i],0);
-if(tot>0)co.push({n:tot,age:0,arpu});cumPaid+=tot;
+const per=mix.reduce((a,v,i)=>a+v/mixSum*s.allow[i],0)*s.usage/100*s.crCost;
+if(tot>0)co.push({n:tot,age:0,arpu,per});cumPaid+=tot;
 const active=co.reduce((a,c)=>a+c.n,0),starts=CH.reduce((a,[c])=>a+st[c],0);
-const mrr=co.reduce((a,c)=>a+c.n*c.arpu,0),rev=mrr+starts,aic=rev*s.ai/100,cost=s.fixed[m]+s.paid[m],margin=rev-aic,net=margin-cost;cum+=net;
-const r={m,st,starts,np,newPaid:tot,active,mrr,rev,aic,margin,cost,net,cum,found};rows.push(r);prev=r}
+const mrr=co.reduce((a,c)=>a+c.n*c.arpu,0),storeCost=co.reduce((a,c)=>a+c.n*c.per,0);
+const startFees=o.delay?starts*o.fee:0,rev=mrr+startFees;
+const startCost=(o.delay?starts:starts*(1-conv))*o.use*s.crCost;
+const aic=storeCost+startCost+rev*s.payFee/100,cost=s.fixed[m]+s.paid[m],margin=rev-aic,net=margin-cost;cum+=net;
+const r={m,st,starts,np,newPaid:tot,active,mrr,rev,aic,storeCost,startCost,margin,cost,net,cum,found};rows.push(r);prev=r}
 return rows}
 
 function summary(R,s){
@@ -212,21 +242,21 @@ const tot={};for(const [c] of CH)tot[c]=R.reduce((a,r)=>a+r.np[c],0);
 const newPaid=R.reduce((a,r)=>a+r.newPaid,0),rev=R.reduce((a,r)=>a+r.rev,0),cost=R.reduce((a,r)=>a+r.cost+r.aic,0);
 const paidSpend=s.paid.slice(0,11).reduce((a,v)=>a+v,0);
 const cac=tot.paid>0?paidSpend/tot.paid:0;
-const arpuDec=last.active>0?last.mrr/last.active:0;
-const h1=R.slice(1,6).filter(r=>r.active>0),arpuH1=h1.length?h1.reduce((a,r)=>a+r.mrr/r.active,0)/h1.length:0;
-const payH1=arpuH1?cac/(arpuH1*(1-s.ai/100)):0,payDec=arpuDec?cac/(arpuDec*(1-s.ai/100)):0;
-const ltv=s.churnLate>0?arpuDec*(1-s.ai/100)/(s.churnLate/100):0;
+const unit=r=>r.active>0?(r.mrr-r.storeCost)/r.active-(r.mrr/r.active)*s.payFee/100:0;
+const arpuDec=last.active>0?last.mrr/last.active:0,mDec=unit(last);
+const h1=R.slice(1,6).filter(r=>r.active>0),mH1=h1.length?h1.reduce((a,r)=>a+unit(r),0)/h1.length:0,arpuH1=h1.length?h1.reduce((a,r)=>a+r.mrr/r.active,0)/h1.length:0;
+const payH1=mH1>0?cac/mH1:0,payDec=mDec>0?cac/mDec:0;
+const ltv=s.churnLate>0?mDec/(s.churnLate/100):0;
 const minCum=Math.min(0,...R.map(r=>r.cum));
-return {last,be,tot,newPaid,rev,cost,net:rev-cost,cac,arpuDec,arpuH1,payH1,payDec,ltv,need:-minCum}}
+return {last,be,tot,newPaid,rev,cost,net:rev-cost,cac,arpuDec,arpuH1,mDec,payH1,payDec,ltv,need:-minCum}}
 
 function head(R,X){
-const be=X.be<0?'does not cover its costs in 2027':'covers its costs from '+FULL[X.be];
 const h=document.getElementById('head');h.textContent='';const sp=document.createElement('span');sp.className='money';sp.textContent=eurk(X.last.mrr)+' MRR';h.append(sp,' in December. Gavri ');if(X.be<0)h.append('does not cover its costs in 2027.');else{const mk=document.createElement('mark');mk.textContent='covers its costs from '+FULL[X.be];h.append(mk,'.')}
-document.getElementById('lede').textContent=n0(X.last.active)+' paying stores at the end of 2027 from '+n0(X.newPaid)+' new paying stores during the year. Change any number below and everything recalculates. Your changes stay in this browser.';
+document.getElementById('lede').textContent='Offer: '+offerName(S.offer)+'. '+n0(X.last.active)+' paying stores at the end of 2027 from '+n0(X.newPaid)+' new paying stores during the year. Change any number below and everything recalculates. Your changes stay in this browser.';
 const F=[[eurk(X.last.mrr),'MRR in December'],[n0(X.last.active),'Paying stores, Dec'],[eurk(X.rev),'Revenue in 2027'],[eurk(X.need),'Most money needed from freelance (cumulative)'],[X.cac?eur(X.cac):'n/a','Paid: cost per paying store'],[X.cac&&X.ltv?(X.ltv/X.cac).toFixed(1)+' : 1':'n/a','LTV : CAC (paid, Dec prices)']];
 document.getElementById('figs').innerHTML=F.map((f,i)=>'<div class="fig"><b'+(i==1||i==5?' class="plain"':'')+'>'+f[0]+'</b><span>'+f[1]+'</span></div>').join('');
 const G=[
-[Math.round(R[1].active)>=5&&Math.round(R[0].starts+R[1].starts)>=25,'5 paying + 25 €1 starts by Feb 28',n0(R[1].active)+' paying, '+n0(R[0].starts+R[1].starts)+' starts in the model (Stage 0 gate)'],
+[Math.round(R[1].active)>=5&&Math.round(R[0].starts+R[1].starts)>=25,'5 paying + 25 starts by Feb 28',n0(R[1].active)+' paying, '+n0(R[0].starts+R[1].starts)+' starts in the model (Stage 0 gate)'],
 [Math.round(R[2].active)>=14,'14 paying stores by Mar 31',n0(R[2].active)+' in the model (Q1 key result)'],
 [X.be>=0&&X.be<=5,'Covers its costs by June',X.be<0?'not in 2027':'first month: '+FULL[X.be]],
 [R[8].mrr>=6000,'€6k MRR by Sep 30',eurk(R[8].mrr)+' in the model (Q3 gate)'],
@@ -237,6 +267,12 @@ const OK='<svg viewBox="0 0 12 12"><polyline points="2,6.5 5,9 10,3" fill="none"
 document.getElementById('gates').innerHTML=G.map(g=>'<li><span class="pill '+(g[0]?'ok':'no')+'">'+(g[0]?OK+'Met':NO+'Missed')+'</span><div>'+g[1]+'<small>'+g[2]+'</small></div></li>').join('');
 }
 
+function offers(){
+const OF=[['x','Starts vs €1 month','×'],['conv','Become paying','%'],['delay','Pays from','0 = same month, 1 = next'],['fee','First charge','€'],['use','Creatives before paying','per start'],['drop','Lost at first renewal','% extra, on top of churn']];
+let h='<thead><tr><th>Offer</th><th>Dec MRR</th><th>Paying, Dec</th><th>Revenue 2027</th><th>Covers costs</th><th>Most money needed</th><th></th>'+OF.map(f=>'<th>'+f[1]+'<br><small>'+f[2]+'</small></th>').join('')+'</tr></thead><tbody>';
+h+=OFFERS.map(([id,name,desc])=>{const R=run(S,id),X=summary(R,S),on=id===S.offer;
+return '<tr class="'+(on?'key':'')+'"><td>'+name+'<small class="od">'+desc+'</small></td><td class="m">'+eurk(X.last.mrr)+'</td><td>'+n0(X.last.active)+'</td><td class="m">'+eurk(X.rev)+'</td><td>'+(X.be<0?'not in 2027':M[X.be])+'</td><td class="m">'+eurk(X.need)+'</td><td><button class="use" data-use="'+id+'" aria-pressed="'+on+'">'+(on?'In use':'Use')+'</button></td>'+OF.map(f=>'<td><input id="o-'+id+'-'+f[0]+'" data-o="'+id+'" data-f="'+f[0]+'" type="number" step="any" inputmode="decimal" aria-label="'+name+' '+f[1]+'"></td>').join('')+'</tr>'}).join('');
+document.getElementById('offers').innerHTML=h+'</tbody>'}
 function chart(R){
 const svg=document.getElementById('chart'),W=svg.clientWidth||600,H=300,l=52,r=10,t=14,b=26;
 const max=Math.max(1000,...R.map(x=>Math.max(x.mrr,x.cost)))*1.08;
@@ -259,9 +295,10 @@ bs.innerHTML=h;
 
 const FIELDS=[
 ['Funnel',[['strength','Funnel strength','% of base outbound, paid, tool and organic rates'],['reply','Outbound reply rate','% of emails'],['replyStart','Reply to €1 start','% of replies'],['cpc','Paid: cost per click','€'],['clickStart','Paid: click to €1 start','% of clicks'],['leadStart','Free tool lead to €1 start','% of leads'],['seoStart','Organic visitor to €1 start','% of visitors from search and AI answers'],['refRate','Referrals','€1 starts per month, % of paying stores'],['refFrom','Referrals start in month','1 = Jan']]],
-['Conversion and retention',[['conv','€1 month to paid','% of €1 starts'],['churnEarly','Churn, first 3 months','% a month'],['churnLate','Churn after 3 months','% a month'],['ai','AI cost','% of revenue']]],
+['Conversion and retention',[['convX','Conversion strength','% of each offer\'s become-paying rate'],['churnEarly','Churn, first 3 months','% a month'],['churnLate','Churn after 3 months','% a month']]],
+['Cost to serve',[['crCost','AI cost per creative','€, incl. retries and checks'],['usage','Share of plan creatives used','% of the monthly allowance, on average'],['payFee','Payment fees','% of revenue']]],
 ['Founding prices',[['foundN','Founding seats','stores'],['foundEnd','Founding ends after month','6 = June']]]];
-const TRI=[['priceF','Founding prices, € a month'],['priceS','Standard prices, € a month'],['mix1','Plan mix Jan-Jun, %'],['mix2','Plan mix Jul-Dec, %']];
+const TRI=[['allow','Creatives a month in each plan'],['priceF','Founding prices, € a month'],['priceS','Standard prices, € a month'],['mix1','Plan mix Jan-Jun, %'],['mix2','Plan mix Jul-Dec, %']];
 function controls(){
 let h=FIELDS.map(([t,fs])=>'<fieldset><legend>'+t+'</legend>'+fs.map(([k,a,b])=>'<label class="f"><span>'+a+'<small>'+b+'</small></span><input id="i-'+k+'" data-k="'+k+'" type="number" step="any" inputmode="decimal"></label>').join('')+'</fieldset>').join('');
 h+='<fieldset><legend>Plans and mix</legend>'+TRI.map(([k,a])=>'<div style="padding:5px 0"><span style="font-size:15px">'+a+'</span><div class="tri">'+['Starter','Growth','Scale'].map((p,i)=>'<label>'+p+'<input id="i-'+k+'-'+i+'" data-k="'+k+'" data-i="'+i+'" type="number" step="any" inputmode="decimal"></label>').join('')+'</div></div>').join('')+'</fieldset>';
@@ -274,22 +311,26 @@ h+='<tr class="grp"><td colspan="14">Results</td></tr><tbody id="out"></tbody>';
 document.getElementById('grid').innerHTML=h}
 function results(R){
 const sum=f=>R.reduce((a,r)=>a+f(r),0);
-const L=[['€1 starts',r=>r.starts,n0,true],['New paying: outbound',r=>r.np.out,n0,true],['New paying: paid ads',r=>r.np.paid,n0,true],['New paying: free tools',r=>r.np.tools,n0,true],['New paying: search + AI',r=>r.np.seo,n0,true],['New paying: referrals',r=>r.np.ref,n0,true],['Paying stores',r=>r.active,n0,false,'key'],['Average price paid',r=>r.active?r.mrr/r.active:0,eur,false],['MRR',r=>r.mrr,eur,false,'key'],['Revenue incl. €1 starts',r=>r.rev,eur,true],['AI cost',r=>r.aic,eur,true],['Costs',r=>r.cost,eur,true],['Net this month',r=>r.net,eur,true,'n'],['Cumulative net',r=>r.cum,eur,false,'n']];
+const L=[['Starts',r=>r.starts,n0,true],['New paying: outbound',r=>r.np.out,n0,true],['New paying: paid ads',r=>r.np.paid,n0,true],['New paying: free tools',r=>r.np.tools,n0,true],['New paying: search + AI',r=>r.np.seo,n0,true],['New paying: referrals',r=>r.np.ref,n0,true],['Paying stores',r=>r.active,n0,false,'key'],['Average price paid',r=>r.active?r.mrr/r.active:0,eur,false],['MRR',r=>r.mrr,eur,false,'key'],['Revenue incl. start fees',r=>r.rev,eur,true],['AI cost: paying stores',r=>r.storeCost,eur,true],['AI cost: starts',r=>r.startCost,eur,true],['AI + payment costs',r=>r.aic,eur,true],['Costs',r=>r.cost,eur,true],['Net this month',r=>r.net,eur,true,'n'],['Cumulative net',r=>r.cum,eur,false,'n']];
 document.getElementById('out').innerHTML=L.map(([a,f,fmt,tot,cls])=>{
 const neg=cls==='n';const mc=fmt===eur?' class="m"':'';return '<tr class="'+(cls==='key'?'key':'')+'">'+'<td>'+a+'</td>'+R.map(r=>{const v=f(r);return '<td'+(neg&&v<0?' style="color:var(--err)"':mc)+'>'+fmt(v)+'</td>'}).join('')+'<td'+mc+'>'+(tot?fmt(sum(f)):'')+'</td></tr>'}).join('');
 ROWS.forEach(([k])=>{const v=S[k].reduce((a,b)=>a+(+b||0),0);document.getElementById('t-'+k).textContent=k==='paid'||k==='fixed'?eur(v):n0(v)});
 }
 function fill(){
 document.querySelectorAll('input[data-k]').forEach(el=>{const k=el.dataset.k,i=el.dataset.i,v=i!=null?S[k][i]:S[k];if(document.activeElement!==el)el.value=v});
-document.querySelectorAll('[data-p]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===preset))}
-function draw(){const R=run(S),X=summary(R,S);head(R,X);chart(R);results(R);fill();document.getElementById('barleg').innerHTML=CH.map(([c,n,col])=>'<span><i style="background:'+col+'"></i>'+n+' '+n0(X.tot[c])+'</span>').join('')}
+document.querySelectorAll('[data-p]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===preset));
+document.querySelectorAll('input[data-o]').forEach(el=>{if(document.activeElement!==el)el.value=S.of[el.dataset.o][el.dataset.f]})}
+function draw(){const R=run(S),X=summary(R,S);head(R,X);chart(R);offers();results(R);fill();document.getElementById('barleg').innerHTML=CH.map(([c,n,col])=>'<span><i style="background:'+col+'"></i>'+n+' '+n0(X.tot[c])+'</span>').join('')}
 function push(){hist.push(JSON.stringify({s:S,p:preset}));if(hist.length>50)hist.shift()}
 
 controls();grid();draw();
-document.addEventListener('change',e=>{const el=e.target;if(!el.matches('input[data-k]'))return;
+document.addEventListener('change',e=>{const el=e.target;
+if(el.matches('input[data-o]')){const v=parseFloat(el.value);if(!isFinite(v)){fill();return}push();S=clone(S);S.of[el.dataset.o][el.dataset.f]=v;preset='';save();draw();return}
+if(!el.matches('input[data-k]'))return;
 const v=parseFloat(el.value),k=el.dataset.k,i=el.dataset.i;if(!isFinite(v)){fill();return}
 push();S=clone(S);if(i!=null)S[k][+i]=v;else S[k]=v;preset='';save();draw()});
-document.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>{push();S={...clone(BASE),...PRESETS[b.dataset.p]};preset=b.dataset.p;save();draw()}));
+document.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>{push();S={...clone(BASE),...PRESETS[b.dataset.p],offer:S.offer,of:clone(S.of)};preset=b.dataset.p;save();draw()}));
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-use]');if(!b)return;push();S=clone(S);S.offer=b.dataset.use;save();draw()});
 document.getElementById('undo').addEventListener('click',()=>{const v=hist.pop();if(!v)return;const o=JSON.parse(v);S=o.s;preset=o.p;save();draw()});
 document.getElementById('copy').addEventListener('click',async()=>{const t=document.getElementById('copied');try{await navigator.clipboard.writeText(JSON.stringify(S));t.textContent='Values copied'}catch(e){t.textContent='Copy was blocked here'}setTimeout(()=>t.textContent='',2500)});
 const ro=new ResizeObserver(()=>chart(run(S)));ro.observe(document.getElementById('chart'));
