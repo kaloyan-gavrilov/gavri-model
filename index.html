@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gavri 2027 financial model</title>
-<meta name="claude:search" content="Interactive 2027 financial model for an ads helper sold to online stores. Change entry offer, funnel rates, churn, prices, plan creatives, cost per creative and monthly email, ad spend and cost inputs, and the monthly table, MRR chart, break-even month and goal checks recalculate. A revenue and unit economics planner set on a pale ledger page with navy money figures, a marigold highlight and a small drawn character.">
+<meta name="claude:search" content="Interactive 2027 financial model for Gavri, an ads helper for online stores. Pick pessimistic, normal or optimistic case and one of seven entry offers (card trial, no-card trial, one euro month, money-back, free ads first, freemium), each with researched conversion rates. Sliders for outbound, paid budget and prices; interactive charts for MRR, stores, cash, offers and cases; goal checks and a monthly table.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
@@ -62,8 +62,6 @@ legend{float:left;width:100%;font-weight:600;font-size:16px;margin-bottom:6px;pa
 label.f{display:grid;grid-template-columns:minmax(0,1fr) 96px;align-items:center;gap:10px;padding:6px 0;font-size:15px;clear:both}
 label.f small{display:block;color:var(--muted);font-size:13px;line-height:1.3}
 input{font:500 16px Onest,sans-serif;width:100%;min-height:40px;padding:4px 10px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}
-.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.tri label{font-size:13px;color:var(--muted)}
 .scroll{overflow-x:auto;border-radius:16px;background:var(--surface)}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:14px}
 th,td{padding:7px 9px;text-align:right;border-bottom:1px solid var(--rule);white-space:nowrap}
@@ -79,6 +77,49 @@ button.use{min-height:36px;padding:0 12px}
 .note{font-size:13px;color:var(--muted);margin-top:12px}
 .copied{color:var(--ok);font-size:14px;align-self:center}
 @media(prefers-reduced-motion:no-preference){button{transition:background .15s}}
+
+.controls{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 18px;align-items:center;margin-top:18px}
+@media(max-width:700px){.controls{grid-template-columns:minmax(0,1fr)}}
+.seg{display:inline-flex;flex-wrap:wrap;gap:6px}
+select{font:600 15px Onest,sans-serif;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--rule);background:var(--surface);color:var(--ink);max-width:100%}
+select:focus-visible{outline:3px solid var(--mari);outline-offset:2px}
+.levers{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:12px}
+.lever{background:var(--surface);border-radius:16px;padding:14px 18px}
+.lever label{display:flex;justify-content:space-between;font-size:14px;color:var(--muted)}
+.lever output{font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;min-height:32px;padding:0;border:0;background:none;accent-color:var(--ink)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+.tabs button{min-height:36px;padding:0 12px;font-size:13px}
+.tabs button[aria-selected=true]{background:var(--approve);color:var(--on-approve);border-color:var(--approve)}
+.cbox{position:relative}
+#chart,#bars{cursor:crosshair;touch-action:pan-y}
+.tip{position:absolute;z-index:5;background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:10px 12px;font-size:13px;min-width:200px;max-width:300px;box-shadow:0 6px 20px light-dark(rgba(15,16,10,.12),rgba(0,0,0,.5));pointer-events:none}
+.tip b{display:block;margin-bottom:4px}
+.tip div{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:8px;align-items:center;padding:2px 0}
+.tip i{width:10px;height:10px;border-radius:2px}
+.tip em{font-style:normal;font-weight:600;font-variant-numeric:tabular-nums}
+.tip small{display:block;color:var(--muted);margin-top:4px}
+button.lg{min-height:32px;padding:0 10px;font:500 13px Onest,sans-serif;color:var(--muted);background:none;border-color:transparent}
+button.lg[aria-pressed=true]{background:none;color:var(--ink);border-color:var(--rule)}
+button.lg[aria-pressed=false]{text-decoration:line-through}
+button.lg i{display:inline-block;width:14px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+body[data-k="0"] .c0,body[data-k="1"] .c1,body[data-k="2"] .c2{background:var(--mari-soft)}
+th.gh{text-align:center;border-left:1px solid var(--rule)}
+td.neg{color:var(--err)}
+td.sel,th.sel{box-shadow:inset 0 0 0 2px var(--mari)}
+details summary{font-size:12px;color:var(--accent);cursor:pointer;margin-top:4px}
+details p{font-size:12px;color:var(--muted);white-space:normal;max-width:300px;margin:4px 0 0}
+#rates td:first-child,#assume td:first-child{white-space:normal;min-width:220px;max-width:320px}
+#assume td:first-child small{max-width:none}
+#assume td input,#rates td input{width:70px}
+.mini{display:block;height:3px;background:var(--money);border-radius:2px;margin-top:3px}
+.two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px;margin:8px 0 14px}
+.flow span{background:var(--surface);border-radius:999px;padding:4px 12px}
+.flow b{color:var(--muted);font-weight:400}
+nav.jump{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:14px;font-size:14px}
+nav.jump a{color:var(--accent)}
 </style>
 </head>
 <body>
@@ -88,7 +129,7 @@ button.use{min-height:36px;padding:0 12px}
 <div>
 <p class="lbl">Gavri 2027 · financial model</p>
 <h1 id="head">Loading the model</h1>
-<p class="status" id="lede">Change any number below and everything recalculates. Your changes stay in this browser.</p>
+<p class="status" id="lede"></p>
 </div>
 <div class="tile" aria-hidden="true">
 <svg aria-hidden="true" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -123,24 +164,35 @@ button.use{min-height:36px;padding:0 12px}
 </svg>
 </div>
 </div>
-<div class="bar" role="group" aria-label="Scenario">
-<button id="p-floor" data-p="floor">Floor</button>
-<button id="p-base" data-p="base">Base</button>
-<button id="p-stretch" data-p="stretch">Stretch</button>
-<button id="undo">Undo</button>
-<button id="copy">Copy values</button>
-<span class="copied" id="copied" aria-live="polite"></span>
+<div class="controls">
+<span class="lbl" style="margin:0">Case</span>
+<div class="seg" role="group" aria-label="Case"><button data-case="0">Pessimistic</button><button data-case="1">Normal</button><button data-case="2">Optimistic</button></div>
+<label class="lbl" for="offer" style="margin:0">Entry offer</label>
+<div class="seg"><select id="offer"></select><button id="undo">Undo</button><button id="reset">Reset all</button><button id="copy">Copy values</button><span class="copied" id="copied" aria-live="polite"></span></div>
+</div>
+<div class="levers">
+<div class="lever"><label for="l-out">Outbound emails <output id="v-out"></output></label><input id="l-out" type="range" min="0" max="400" step="10" data-path="lever.out"></div>
+<div class="lever"><label for="l-paid">Paid ads budget <output id="v-paid"></output></label><input id="l-paid" type="range" min="0" max="500" step="10" data-path="lever.paid"></div>
+<div class="lever"><label for="l-price">Prices <output id="v-price"></output></label><input id="l-price" type="range" min="-50" max="100" step="5" data-path="lever.price"></div>
 </div>
 <div class="figs" id="figs"></div>
-<div class="top">
+<nav class="jump" aria-label="Sections"><a href="#s-offers">Offers compared</a><a href="#s-rates">Offer rates</a><a href="#s-assume">Assumptions</a><a href="#s-plans">Plans and prices</a><a href="#s-month">Month by month</a></nav>
+</div>
+</header>
+
+<section class="band" style="padding-top:0">
+<div class="wrap two">
 <div class="card">
-<p class="lbl">Money</p>
-<h2>MRR against monthly costs</h2>
-<svg id="chart" height="300" role="img" aria-label="Monthly MRR, margin after AI cost and monthly costs"></svg>
-<div class="leg"><span><i style="background:var(--money)"></i>MRR</span><span><i style="background:var(--money2)"></i>MRR after AI cost</span><span><i class="d"></i>Costs (fixed + paid ads)</span></div>
+<p class="lbl">Chart</p>
+<h2 id="ctitle"></h2>
+<div class="tabs" role="tablist" aria-label="Chart">
+<button role="tab" data-tab="money">Money</button><button role="tab" data-tab="stores">Stores</button><button role="tab" data-tab="cash">Cash</button><button role="tab" data-tab="offers">Offers</button><button role="tab" data-tab="cases">Cases</button>
+</div>
+<div class="cbox"><svg id="chart" height="320" role="img" aria-label="Monthly chart. Hover for values, click a month to mark it in the table."></svg><div class="tip" id="tip" hidden></div></div>
+<div class="leg" id="cleg"></div>
 <p class="lbl" style="margin-top:22px">Stores</p>
 <h2>New paying stores by channel</h2>
-<svg id="bars" height="170" role="img" aria-label="New paying stores each month by channel"></svg>
+<div class="cbox"><svg id="bars" height="190" role="img" aria-label="New paying stores each month by channel. Hover for the split."></svg><div class="tip" id="btip" hidden></div></div>
 <div class="leg" id="barleg"></div>
 </div>
 <div class="card">
@@ -149,34 +201,52 @@ button.use{min-height:36px;padding:0 12px}
 <ul class="gates" id="gates"></ul>
 </div>
 </div>
-</div>
-</header>
+</section>
 
-<section class="band" style="padding-top:0">
+<section class="band" style="padding-top:0" id="s-offers">
 <div class="wrap">
 <p class="lbl">Offers</p>
 <h2>Entry offers compared</h2>
-<p class="sub">Each row runs the whole year with that offer and the same funnel. Rates are estimates from the research on Notion page 4 until our own tests replace them. Press Use to drive the page with an offer.</p>
+<p class="sub">Each offer runs the whole year with the same channels and plan. December MRR is shown for all three cases; the other columns follow the case picked above.</p>
+<div class="flow" aria-label="How the model works"><span>Channel plan</span><b>→</b><span>People who see the offer</span><b>→</b><span>Start rate of the offer</span><b>→</b><span>Start to paying</span><b>→</b><span>Churn</span><b>→</b><span>MRR</span></div>
 <div class="scroll"><table id="offers"></table></div>
 </div>
 </section>
 
-<section class="band" style="padding-top:0">
+<section class="band" style="padding-top:0" id="s-rates">
 <div class="wrap">
-<p class="lbl">Inputs</p>
-<h2>Assumptions</h2>
-<p class="sub">Funnel rates apply every month. Funnel strength scales the outbound, paid, free-tool and organic rates together.</p>
-<div class="ctl" id="ctl"></div>
+<p class="lbl">Offer rates</p>
+<h2>What each offer converts at</h2>
+<p class="sub">Researched benchmarks, not our data yet. Normal is the median; pessimistic and optimistic are about the bottom and top quarter of what the sources report, not the extremes, because a case moves every assumption at once. Cold visitors are paid clicks and search visitors. Replies, tool leads and referrals convert better, set under Assumptions. The highlighted column is the case in use. Open "Why these numbers" for sources.</p>
+<div class="scroll"><table id="rates"></table></div>
 </div>
 </section>
 
-<section class="band" style="padding-top:0">
+<section class="band" style="padding-top:0" id="s-assume">
+<div class="wrap two">
+<div>
+<p class="lbl">Assumptions</p>
+<h2>Funnel, retention and cost</h2>
+<p class="sub">Each row has three values. The case buttons pick the column.</p>
+<div class="scroll"><table id="assume"></table></div>
+</div>
+<div id="s-plans">
+<p class="lbl">Plans</p>
+<h2>Plans and prices</h2>
+<p class="sub">A store keeps the price it started on. Founding prices last for the first seats or until the month set below.</p>
+<div class="scroll"><table id="plans"></table></div>
+<fieldset style="margin-top:12px" id="plan2"></fieldset>
+</div>
+</div>
+</section>
+
+<section class="band" style="padding-top:0" id="s-month">
 <div class="wrap">
-<p class="lbl">Ledger</p>
-<h2>Month by month</h2>
-<p class="sub">The first five rows are inputs. A €1 start becomes a paying store the next month.</p>
+<p class="lbl">Month by month</p>
+<h2>Plan and results</h2>
+<p class="sub">Edit the plan rows. The sliders at the top scale outbound and paid ads on top of these. Click a month in either chart to mark it here.</p>
 <div class="scroll"><table id="grid"></table></div>
-<p class="note">Base values follow the Gavri 2027 strategy in Notion (Dec 16 2026). Founding prices are locked for life for stores that start paying while they apply. Store counts are fractional inside the model and rounded for display. All figures are a model, not results.</p>
+<p class="note">Assumptions are estimates from published benchmarks (sources inside each offer and assumption) until our own January to March numbers replace them. Values stay in this browser; Copy values gives a JSON you can paste to someone.</p>
 </div>
 </section>
 
@@ -184,157 +254,254 @@ button.use{min-height:36px;padding:0 12px}
 {
 const M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
-const OFFERS=[
-['eur1','€1 first month','Pay €1, full price from month 2'],
-['mbg','30-day money-back','Full price up front, refund on request in 30 days'],
-['trial','14-day free trial','Card required, charged on day 14'],
-['preview','Free ads first, then €1','3 ads made for the store before signup, then the €1 month'],
-['combo','€1 month + money-back','€1 first month, and month 2 is refundable'],
-['pmbg','Free ads first, then money-back','3 ads made for the store, then full price with a 30-day refund'],
-['free','10 free ads, no card','Freemium-style start, pay to keep going']];
-const BASE={out:[900,1200,1500,1500,1500,1500,1500,1500,1500,1500,1500,600],
+const CN=['Pessimistic','Normal','Optimistic'];
+const CH=[['out','Outbound','var(--money)'],['paid','Paid ads','var(--money2)'],['tools','Free tools','var(--money3)'],['seo','Search + AI answers','var(--accent)'],['ref','Referrals','var(--muted)']];
+
+/* Entry offers. timing 1 = the store pays from its second month, 0 = pays when it starts. */
+const OFF=[
+{id:"card",name:"14-day free trial, card required",desc:"Card at signup, first charge on day 14",timing:1,fee:0,src:"ChartMogul 2026 (200 SaaS): visitor to trial 3.5%, trial to paid median 30%, great 50-60%. First Page Sage 2025: 2.5% and 49%. Recurly 2025: all trials 34% to paid, down from 47% in 2021. Totango: 2.0% visitor to trial."},
+{id:"nocard",name:"14-day free trial, no card",desc:"Email only, card asked at the end",timing:1,fee:0,src:"ChartMogul 2026: visitor to trial 4.5%, trial to paid median 8% (good 4-6%, great 10-15%). First Page Sage 2025: 8.5% and 18% (high outlier). Paddle: 2-5%. Asking for a card halves signups and multiplies trial to paid 3-6x in every source."},
+{id:"eur1",name:"\u20ac1 first month",desc:"Card at signup, \u20ac1 now, full price from month 2",timing:1,fee:1,src:"No SaaS benchmark exists for a \u20ac1 month. Proxies: a card trial with a bit more friction for signups. Recharge (subscriptions): 53% pay the first full charge after a 90%+ discount. Piano (publishers): 80%+ keep paying after a discounted trial. ProfitWell: discounted customers churn up to 2x, so some extra loss at the second full charge."},
+{id:"mbg",name:"Full price + 30-day money-back",desc:"Pay the full month at signup, refund on request within 30 days",timing:0,fee:0,src:"No published test of a guarantee against a trial. Visitor to purchase uses the visitor to paid rate of a card trial as proxy (0.5-2%). Refunds: vendor data says 1-2% healthy, 5-15% typical. Stores that buy without a trial leave more often at the second charge, so the first-renewal loss is high."},
+{id:"preview1",name:"3 free ads first, then \u20ac1 month",desc:"Store pastes its site and gets 3 ads made for it, then can start the \u20ac1 month",timing:1,fee:0,src:"No study measures personalised 'we made this for your store' samples. A start here is a sample request (site + email, no card): set between a no-card trial and a freemium signup. Request to paying treated like a no-card trial with stronger intent (4-20%). Our own outreach, which sends ads made for each store, is the best test of this."},
+{id:"pmbg",name:"3 free ads first, then money-back",desc:"3 ads made for the store, then full price with a 30-day refund",timing:0,fee:0,src:"Same sample request as above. Then the store buys a full month with a refund promise, which fewer do than start a \u20ac1 month. Refund and second-charge loss as for the money-back offer, a bit lower because the store saw its ads first."},
+{id:"free",name:"Freemium: 10 free ads, no card",desc:"Free plan, pay to get more ads",timing:1,fee:0,src:"ChartMogul 2026: visitor to signup 7-9%, free to paid 5.5% gated, good 3-5%. First Page Sage 2025: 13% signup, 2.6-3.6% paid. Lenny Rachitsky / Kyle Poyar (1,000+ products): 3-5% is good for self-serve. Paid conversions really come over 3-6 months; the model counts them in month 2, so this row is on the generous side."}
+];
+const OFFM=Object.fromEntries(OFF.map(o=>[o.id,o]));
+
+/* Assumptions that change by case. [key, group, label, unit, note] */
+const AS=[
+['reply','Funnel','Outbound reply rate','% of emails sent','Ours: 8.4% on BG ecom in Dec 2026 (324 sent). Instantly 2026 report: 3.4% average, top 10% above 10%.'],
+['cpc','Funnel','Paid ads: cost per click','€','Meta link clicks to ecom owners. CEE is cheaper than UK/US.'],
+['toolScale','Funnel','Free tool leads','% of the monthly plan below','How many of the planned free tool leads we really get.'],
+['seoScale','Funnel','Search + AI answer visitors','% of the monthly plan below','New domains take 4-9 months to rank.'],
+['refRate','Funnel','Referred stores','a month, % of paying stores','Stores that tell another store about Gavri.'],
+['mReply','Warm leads','A reply converts like','× a cold visitor','Our replies already saw ads made for them. No public benchmark; our own replies will set this.'],
+['mTool','Warm leads','A free tool lead converts like','× a cold visitor','First Page Sage: email leads convert about 2x paid-search visitors.'],
+['mSeo','Warm leads','A search or AI-answer visitor converts like','× a cold visitor','Blog and comparison readers are earlier in their search than people on the pricing page. First Page Sage: SEO visitor to lead about 2%.'],
+['mRef','Warm leads','A referred store converts like','× a cold visitor','Referral leads convert 30-70% better (Heinz Marketing), plus trust.'],
+['churnEarly','Retention','Churn in months 1-3','% of paying stores a month','RevenueCat 2026 (AI apps): 68-80% of those left renew each month by the third renewal. Lenny: month-1 churn 5-50%.'],
+['churnLate','Retention','Churn after month 3','% of paying stores a month','Poyar/ChartMogul 2025, AI-native: about 11.5% a month under $50, 6.4% at $50-249. Good SMB SaaS: 2.5-5%.'],
+['crCost','Cost to serve','AI cost per creative','€, with retries and checks','Gavri benchmarks: $0.14-0.21 per finished ad, up to $0.33 on the old route.'],
+['usage','Cost to serve','Plan creatives used','% of the monthly allowance','Most stores use part of their plan.']];
+
+const DEF={kase:1,offer:'eur1',tab:'money',
+a:{reply:[3,4,5],cpc:[1.4,1.2,1.0],toolScale:[70,100,130],seoScale:[60,100,140],refRate:[2,3,4],mReply:[8,10,12],mTool:[2,2.5,3],mRef:[10,12,14],mSeo:[0.15,0.2,0.25],churnEarly:[12,10,8],churnLate:[7.5,6,4.5],crCost:[0.35,0.3,0.25],usage:[70,60,50]},
+of:{"card": {"cold": [2.5, 3, 3.5], "paid": [28, 35, 45], "loss": [0, 0, 0], "use": 15}, "nocard": {"cold": [4.5, 6, 7.5], "paid": [5, 8, 12], "loss": [0, 0, 0], "use": 15}, "eur1": {"cold": [2, 2.5, 3.2], "paid": [35, 45, 55], "loss": [8, 4, 2], "use": 20}, "mbg": {"cold": [0.5, 0.7, 1], "paid": [88, 93, 96], "loss": [24, 18, 12], "use": 20}, "preview1": {"cold": [4.5, 6, 8], "paid": [7, 10, 14], "loss": [8, 4, 2], "use": 8}, "pmbg": {"cold": [4.5, 6, 8], "paid": [3.5, 5, 7], "loss": [20, 14, 9], "use": 4}, "free": {"cold": [8, 10, 12], "paid": [3, 4, 6], "loss": [0, 0, 0], "use": 10}},
+rows:{out:[900,1200,1500,1500,1500,1500,1500,1500,1500,1500,1500,600],
 paid:[0,500,500,600,600,600,900,900,900,900,900,900],
 leads:[0,0,60,100,120,140,160,180,200,200,200,100],
 seo:[0,100,200,400,600,1000,1300,1600,2000,2400,2700,3000],
-fixed:[575,625,625,970,970,970,1180,1180,1180,1180,1180,1180],
-reply:4,replyStart:30,cpc:1.2,clickStart:2.5,leadStart:5,seoStart:0.5,refRate:3,refFrom:4,convX:100,churnEarly:10,churnLate:5,
-crCost:0.30,usage:60,payFee:3,allow:[30,80,200],
-mix1:[55,38,7],mix2:[45,45,10],priceF:[29,69,139],priceS:[39,99,199],foundN:100,foundEnd:6,strength:100,
-offer:'eur1',
-of:{eur1:{x:1,conv:45,delay:1,fee:1,use:20,drop:0},mbg:{x:0.55,conv:90,delay:0,fee:0,use:20,drop:25},trial:{x:1.1,conv:42,delay:1,fee:0,use:15,drop:0},preview:{x:1.25,conv:48,delay:1,fee:1,use:23,drop:0},combo:{x:1.1,conv:44,delay:1,fee:1,use:20,drop:0},pmbg:{x:0.69,conv:92,delay:0,fee:0,use:23,drop:18},free:{x:4,conv:10,delay:1,fee:0,use:10,drop:0}}};
-const PRESETS={base:{},floor:{strength:60,convX:78,churnEarly:12,churnLate:6},stretch:{strength:140,convX:111,churnEarly:8,churnLate:4}};
-const KEY='gavri-fm-2027-v6';
-const CH=[['out','Outbound','var(--money)'],['paid','Paid ads','var(--money2)'],['tools','Free tools','var(--money3)'],['seo','Search + AI answers','var(--accent)'],['ref','Referrals','var(--muted)']];
+fixed:[575,625,625,970,970,970,1180,1180,1180,1180,1180,1180]},
+lever:{out:100,paid:100,price:0},
+pr:{priceF:[29,69,139],priceS:[39,99,199],allow:[30,80,200],mix1:[55,38,7],mix2:[45,45,10],foundN:100,foundEnd:6,refFrom:4,payFee:3}};
+
+const KEY='gavri-fm-2027-v10';
 const clone=o=>JSON.parse(JSON.stringify(o));
-let S=clone(BASE),hist=[],preset='base';
-try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v&&v.s){S={...clone(BASE),...v.s,of:{...clone(BASE).of,...(v.s.of||{})}};preset=v.p||''}}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({s:S,p:preset}))}catch(e){}};
+function merge(d,v){if(Array.isArray(d))return Array.isArray(v)&&v.length===d.length?d.map((x,i)=>merge(x,v[i])):clone(d);
+if(d&&typeof d==='object'){const o={};for(const k in d)o[k]=v&&typeof v==='object'&&k in v?merge(d[k],v[k]):clone(d[k]);return o}
+return typeof v===typeof d&&(typeof v!=='number'||isFinite(v))?v:d}
+let S=clone(DEF),hist=[],sel=null;const hid=new Set();
+try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v)S=merge(DEF,v);if(!OFFM[S.offer])S.offer=DEF.offer}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const push=()=>{hist.push(JSON.stringify(S));if(hist.length>60)hist.shift()};
+const $=id=>document.getElementById(id);
 const eur=v=>(v<-0.5?'-':'')+'€'+Math.round(Math.abs(v)).toLocaleString('en-US');
 const eurk=v=>Math.abs(v)>=1000?(v<0?'-':'')+'€'+(Math.abs(v)/1000).toFixed(1)+'k':eur(v);
 const n0=v=>Math.round(v).toLocaleString('en-US');
-const offerName=id=>(OFFERS.find(o=>o[0]===id)||OFFERS[0])[1];
+const pct=v=>(Math.round(v*10)/10)+'%';
+const getP=p=>p.split('.').reduce((o,k)=>o[k],S);
+const setP=(p,v)=>{const k=p.split('.'),l=k.pop();k.reduce((o,x)=>o[x],S)[l]=v};
 
-function run(s,offerId){
-const oid=offerId||s.offer,o=s.of[oid]||s.of.eur1;
-const k=s.strength/100,conv=Math.min(98,o.conv*s.convX/100)/100;let co=[],rows=[],prev=null,cum=0,cumPaid=0;
+function run(s,oid,ci){
+oid=oid||s.offer;ci=ci==null?s.kase:ci;
+const g=k=>s.a[k][ci],O=OFFM[oid],o=s.of[oid],P=s.pr;
+const cold=Math.min(.95,Math.max(0,o.cold[ci]/100)),conv=Math.min(1,Math.max(0,o.paid[ci]/100)),loss=Math.min(1,Math.max(0,o.loss[ci]/100));
+const warm=m=>1-Math.pow(1-cold,Math.max(0,m));
+const rR=warm(g('mReply')),rT=warm(g('mTool')),rF=warm(g('mRef')),rS=warm(g('mSeo'));
+const pf=1+s.lever.price/100,ce=g('crCost'),use=g('usage')/100;
+let co=[],rows=[],prev=null,cum=0,cumPaid=0;
 for(let m=0;m<12;m++){
-const act=prev?prev.active:0;
-const base={out:s.out[m]*s.reply/100*s.replyStart/100*k,paid:s.paid[m]/s.cpc*s.clickStart/100*k,tools:s.leads[m]*s.leadStart/100*k,seo:s.seo[m]*s.seoStart/100*k,ref:m+1>=s.refFrom?act*s.refRate/100:0};
-const st={};for(const [c] of CH)st[c]=c==='ref'?base[c]:base[c]*o.x;
-co=co.map(c=>({...c,n:c.n*(1-(c.age<3?s.churnEarly:s.churnLate)/100)*(c.age===0?1-(o.drop||0)/100:1),age:c.age+1}));
-const np={};let tot=0;for(const [c] of CH){np[c]=o.delay?(prev?prev.st[c]*conv:0):st[c]*conv;tot+=np[c]}
-const found=cumPaid<s.foundN&&m+1<=s.foundEnd,mix=m<6?s.mix1:s.mix2,pr=found?s.priceF:s.priceS;
-const mixSum=mix.reduce((a,v)=>a+v,0)||1;
-const arpu=mix.reduce((a,v,i)=>a+v/mixSum*pr[i],0);
-const per=mix.reduce((a,v,i)=>a+v/mixSum*s.allow[i],0)*s.usage/100*s.crCost;
+const act=prev?prev.active:0,spend=s.rows.paid[m]*s.lever.paid/100;
+const reach={out:s.rows.out[m]*s.lever.out/100*g('reply')/100,paid:spend/Math.max(.01,g('cpc')),tools:s.rows.leads[m]*g('toolScale')/100,seo:s.rows.seo[m]*g('seoScale')/100,ref:m+1>=P.refFrom?act*g('refRate')/100:0};
+const st={out:reach.out*rR,paid:reach.paid*cold,tools:reach.tools*rT,seo:reach.seo*rS,ref:reach.ref*rF};
+co=co.map(c=>({...c,n:c.n*(1-(c.age<3?g('churnEarly'):g('churnLate'))/100)*(c.age===0?1-loss:1),age:c.age+1}));
+const np={};let tot=0;for(const [c] of CH){np[c]=O.timing?(prev?prev.st[c]*conv:0):st[c]*conv;tot+=np[c]}
+const found=cumPaid<P.foundN&&m+1<=P.foundEnd,mix=m<6?P.mix1:P.mix2,pr=found?P.priceF:P.priceS,ms=mix.reduce((a,v)=>a+v,0)||1;
+const arpu=mix.reduce((a,v,i)=>a+v/ms*pr[i],0)*pf,per=mix.reduce((a,v,i)=>a+v/ms*P.allow[i],0)*use*ce;
 if(tot>0)co.push({n:tot,age:0,arpu,per});cumPaid+=tot;
-const active=co.reduce((a,c)=>a+c.n,0),starts=CH.reduce((a,[c])=>a+st[c],0);
+const active=co.reduce((a,c)=>a+c.n,0),starts=CH.reduce((a,[c])=>a+st[c],0),reachT=CH.reduce((a,[c])=>a+reach[c],0);
 const mrr=co.reduce((a,c)=>a+c.n*c.arpu,0),storeCost=co.reduce((a,c)=>a+c.n*c.per,0);
-const startFees=o.delay?starts*o.fee:0,rev=mrr+startFees;
-const startCost=(o.delay?starts:starts*(1-conv))*o.use*s.crCost;
-const aic=storeCost+startCost+rev*s.payFee/100,cost=s.fixed[m]+s.paid[m],margin=rev-aic,net=margin-cost;cum+=net;
-const r={m,st,starts,np,newPaid:tot,active,mrr,rev,aic,storeCost,startCost,margin,cost,net,cum,found};rows.push(r);prev=r}
+const fees=O.timing?starts*O.fee:0,rev=mrr+fees;
+const startCost=(O.timing?starts:starts*(1-conv))*o.use*ce;
+const aic=storeCost+startCost+rev*P.payFee/100,cost=s.rows.fixed[m]+spend,margin=rev-aic,net=margin-cost;cum+=net;
+const r={m,reach,reachT,st,starts,np,newPaid:tot,active,mrr,rev,aic,storeCost,startCost,margin,cost,spend,net,cum};rows.push(r);prev=r}
 return rows}
 
-function summary(R,s){
+function summary(R,s,ci){
+ci=ci==null?s.kase:ci;
 const last=R[11],be=R.findIndex(r=>r.margin>=r.cost);
 const tot={};for(const [c] of CH)tot[c]=R.reduce((a,r)=>a+r.np[c],0);
-const newPaid=R.reduce((a,r)=>a+r.newPaid,0),rev=R.reduce((a,r)=>a+r.rev,0),cost=R.reduce((a,r)=>a+r.cost+r.aic,0);
-const paidSpend=s.paid.slice(0,11).reduce((a,v)=>a+v,0);
-const cac=tot.paid>0?paidSpend/tot.paid:0;
-const unit=r=>r.active>0?(r.mrr-r.storeCost)/r.active-(r.mrr/r.active)*s.payFee/100:0;
-const arpuDec=last.active>0?last.mrr/last.active:0,mDec=unit(last);
-const h1=R.slice(1,6).filter(r=>r.active>0),mH1=h1.length?h1.reduce((a,r)=>a+unit(r),0)/h1.length:0,arpuH1=h1.length?h1.reduce((a,r)=>a+r.mrr/r.active,0)/h1.length:0;
-const payH1=mH1>0?cac/mH1:0,payDec=mDec>0?cac/mDec:0;
-const ltv=s.churnLate>0?mDec/(s.churnLate/100):0;
-const minCum=Math.min(0,...R.map(r=>r.cum));
-return {last,be,tot,newPaid,rev,cost,net:rev-cost,cac,arpuDec,arpuH1,mDec,payH1,payDec,ltv,need:-minCum}}
+const newPaid=R.reduce((a,r)=>a+r.newPaid,0),rev=R.reduce((a,r)=>a+r.rev,0);
+const spend=R.slice(0,11).reduce((a,r)=>a+r.spend,0),cac=tot.paid>0.5?spend/tot.paid:0;
+const unit=r=>r.active>0?(r.mrr-r.storeCost)/r.active*(1-s.pr.payFee/100):0;
+const h1=R.slice(1,6).filter(r=>r.active>0),mH1=h1.length?h1.reduce((a,r)=>a+unit(r),0)/h1.length:0,mDec=unit(last);
+const late=s.a.churnLate[ci]/100,ltv=late>0?mDec/late:0;
+return {last,be,tot,newPaid,rev,cac,payH1:mH1>0&&cac?cac/mH1:0,payDec:mDec>0&&cac?cac/mDec:0,ltv,need:-Math.min(0,...R.map(r=>r.cum)),low:R.reduce((a,r,i)=>r.cum<R[a].cum?i:a,0)}}
 
+/* ---------- static parts, built once ---------- */
+const inp=(p,lab,cls)=>'<input data-path="'+p+'" type="number" step="any" inputmode="decimal" aria-label="'+lab+'"'+(cls?' class="'+cls+'"':'')+'>';
+function build(){
+$('offer').innerHTML=OFF.map(o=>'<option value="'+o.id+'">'+o.name+'</option>').join('');
+// assumptions
+let h='<thead><tr><th>Assumption</th>'+CN.map((c,i)=>'<th class="c'+i+'">'+c+'</th>').join('')+'</tr></thead><tbody>';let grp='';
+for(const [k,gr,lab,unit,note] of AS){if(gr!==grp){h+='<tr class="grp"><td colspan="4">'+gr+'</td></tr>';grp=gr}
+h+='<tr><td>'+lab+'<small class="od">'+unit+'. '+note+'</small></td>'+[0,1,2].map(i=>'<td class="c'+i+'">'+inp('a.'+k+'.'+i,lab+' '+CN[i])+'</td>').join('')+'</tr>'}
+$('assume').innerHTML=h+'</tbody>';
+// offer rates
+const G=[['cold','Cold visitor to start','%'],['paid','Start to paying','%'],['loss','Lost at first full renewal','%']];
+h='<thead><tr><th rowspan="2">Offer</th>'+G.map(g=>'<th colspan="3" class="gh">'+g[1]+', '+g[2]+'</th>').join('')+'<th rowspan="2">Creatives<br>before paying</th><th rowspan="2">Pays</th></tr><tr>'+G.map(()=>CN.map((c,i)=>'<th class="c'+i+'">'+c.slice(0,4)+'.</th>').join('')).join('')+'</tr></thead><tbody>';
+h+=OFF.map(o=>'<tr><td>'+o.name+'<small class="od">'+o.desc+'</small><details><summary>Why these numbers</summary><p>'+o.src+'</p></details></td>'+G.map(g=>[0,1,2].map(i=>'<td class="c'+i+'">'+inp('of.'+o.id+'.'+g[0]+'.'+i,o.name+' '+g[1]+' '+CN[i])+'</td>').join('')).join('')+'<td>'+inp('of.'+o.id+'.use',o.name+' creatives before paying')+'</td><td class="t">'+(o.timing?'From month 2':'At start')+(o.fee?'<small class="od">€'+o.fee+' at start</small>':'')+'</td></tr>').join('');
+$('rates').innerHTML=h+'</tbody>';
+// plans
+const TRI=[['allow','Creatives a month'],['priceF','Founding price, €'],['priceS','Standard price, €'],['mix1','Plan mix Jan-Jun, %'],['mix2','Plan mix Jul-Dec, %']];
+h='<thead><tr><th></th><th>Starter</th><th>Growth</th><th>Scale</th></tr></thead><tbody>'+TRI.map(([k,a])=>'<tr><td>'+a+'</td>'+[0,1,2].map(i=>'<td>'+inp('pr.'+k+'.'+i,a+' '+['Starter','Growth','Scale'][i])+'</td>').join('')+'</tr>').join('')+'</tbody>';
+$('plans').innerHTML=h;
+const ONE=[['pr.foundN','Founding seats','stores'],['pr.foundEnd','Founding prices end after month','6 = June'],['pr.refFrom','Referrals start in month','4 = April'],['pr.payFee','Payment fees','% of revenue']];
+$('plan2').innerHTML=ONE.map(([p,a,b])=>'<label class="f"><span>'+a+'<small>'+b+'</small></span>'+inp(p,a)+'</label>').join('');
+// monthly grid
+const ROWS=[['out','Outbound emails sent'],['paid','Paid ads budget, €'],['leads','Free tool leads (plan)'],['seo','Search + AI visitors (plan)'],['fixed','Fixed costs, €']];
+h='<thead><tr><th>Month</th>'+M.map((m,i)=>'<th data-m="'+i+'">'+m+'</th>').join('')+'<th>2027</th></tr></thead><tbody><tr class="grp"><td colspan="14">Plan (edit)</td></tr>';
+h+=ROWS.map(([k,a])=>'<tr><td>'+a+'</td>'+M.map((m,i)=>'<td data-m="'+i+'">'+inp('rows.'+k+'.'+i,a+' '+m)+'</td>').join('')+'<td id="t-'+k+'"></td></tr>').join('');
+h+='</tbody><tbody id="out"></tbody>';
+$('grid').innerHTML=h;
+}
+
+/* ---------- outputs ---------- */
 function head(R,X){
-const h=document.getElementById('head');h.textContent='';const sp=document.createElement('span');sp.className='money';sp.textContent=eurk(X.last.mrr)+' MRR';h.append(sp,' in December. Gavri ');if(X.be<0)h.append('does not cover its costs in 2027.');else{const mk=document.createElement('mark');mk.textContent='covers its costs from '+FULL[X.be];h.append(mk,'.')}
-document.getElementById('lede').textContent='Offer: '+offerName(S.offer)+'. '+n0(X.last.active)+' paying stores at the end of 2027 from '+n0(X.newPaid)+' new paying stores during the year. Change any number below and everything recalculates. Your changes stay in this browser.';
-const F=[[eurk(X.last.mrr),'MRR in December'],[n0(X.last.active),'Paying stores, Dec'],[eurk(X.rev),'Revenue in 2027'],[eurk(X.need),'Most money needed from freelance (cumulative)'],[X.cac?eur(X.cac):'n/a','Paid: cost per paying store'],[X.cac&&X.ltv?(X.ltv/X.cac).toFixed(1)+' : 1':'n/a','LTV : CAC (paid, Dec prices)']];
-document.getElementById('figs').innerHTML=F.map((f,i)=>'<div class="fig"><b'+(i==1||i==5?' class="plain"':'')+'>'+f[0]+'</b><span>'+f[1]+'</span></div>').join('');
+const h=$('head');h.textContent='';const sp=document.createElement('span');sp.className='money';sp.textContent=eurk(X.last.mrr)+' MRR';h.append(sp,' in December. Gavri ');
+if(X.be<0)h.append('does not cover its costs in 2027.');else{const mk=document.createElement('mark');mk.textContent='covers its costs from '+FULL[X.be];h.append(mk,'.')}
+$('lede').textContent=OFFM[S.offer].name+', '+CN[S.kase].toLowerCase()+' case. '+n0(X.last.active)+' paying stores in December from '+n0(X.newPaid)+' new paying stores during the year.';
+const F=[[eurk(X.last.mrr),'MRR in December',1],[n0(X.last.active),'Paying stores, December'],[eurk(X.rev),'Revenue in 2027',1],[X.be<0?'not in 2027':FULL[X.be],'Covers its monthly costs from'],[eurk(X.need),'Most money needed (low point '+M[X.low]+')',1],[X.cac?eur(X.cac):'n/a','Paid ads: cost per paying store',1],[X.cac&&X.ltv?(X.ltv/X.cac).toFixed(1)+' : 1':'n/a','LTV : CAC, paid ads']];
+$('figs').innerHTML=F.map(f=>'<div class="fig"><b'+(f[2]?'':' class="plain"')+'>'+f[0]+'</b><span>'+f[1]+'</span></div>').join('');
 const G=[
-[Math.round(R[1].active)>=5&&Math.round(R[0].starts+R[1].starts)>=25,'5 paying + 25 starts by Feb 28',n0(R[1].active)+' paying, '+n0(R[0].starts+R[1].starts)+' starts in the model (Stage 0 gate)'],
-[Math.round(R[2].active)>=14,'14 paying stores by Mar 31',n0(R[2].active)+' in the model (Q1 key result)'],
-[X.be>=0&&X.be<=5,'Covers its costs by June',X.be<0?'not in 2027':'first month: '+FULL[X.be]],
-[R[8].mrr>=6000,'€6k MRR by Sep 30',eurk(R[8].mrr)+' in the model (Q3 gate)'],
-[X.last.mrr>=10000,'€10k MRR by Dec 31',eurk(X.last.mrr)+' in the model'],
-[X.cac>0&&X.payH1<=4,'Paid pays back within 4 months (founding prices)',X.cac?X.payH1.toFixed(1)+' months at H1 prices, '+X.payDec.toFixed(1)+' at Dec prices':'no paid spend'],
-[X.cac>0&&X.cac<=200,'Paid cost per store under €200',X.cac?eur(X.cac):'no paid spend']];
+[Math.round(R[1].active)>=5&&Math.round(R[0].starts+R[1].starts)>=25,'5 paying + 25 starts by Feb 28',n0(R[1].active)+' paying, '+n0(R[0].starts+R[1].starts)+' starts'],
+[Math.round(R[2].active)>=14,'14 paying stores by Mar 31',n0(R[2].active)+' paying'],
+[X.be>=0&&X.be<=5,'Covers its costs by June',X.be<0?'not in 2027':'from '+FULL[X.be]],
+[R[8].mrr>=6000,'€6k MRR by Sep 30',eurk(R[8].mrr)],
+[X.last.mrr>=10000,'€10k MRR by Dec 31',eurk(X.last.mrr)],
+[X.cac>0&&X.payH1<=4,'Paid ads pay back within 4 months',X.cac?X.payH1.toFixed(1)+' months at H1 prices':'no paid ads'],
+[X.cac>0&&X.cac<=200,'Paid ads: under €200 per store',X.cac?eur(X.cac):'no paid ads']];
 const OK='<svg viewBox="0 0 12 12"><polyline points="2,6.5 5,9 10,3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',NO='<svg viewBox="0 0 12 12"><path d="M3 3l6 6M9 3l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
-document.getElementById('gates').innerHTML=G.map(g=>'<li><span class="pill '+(g[0]?'ok':'no')+'">'+(g[0]?OK+'Met':NO+'Missed')+'</span><div>'+g[1]+'<small>'+g[2]+'</small></div></li>').join('');
+$('gates').innerHTML=G.map(g=>'<li><span class="pill '+(g[0]?'ok':'no')+'">'+(g[0]?OK+'Met':NO+'Missed')+'</span><div>'+g[1]+'<small>'+g[2]+'</small></div></li>').join('');
 }
 
-function offers(){
-const OF=[['x','Starts vs €1 month','×'],['conv','Become paying','%'],['delay','Pays from','0 = same month, 1 = next'],['fee','First charge','€'],['use','Creatives before paying','per start'],['drop','Lost at first renewal','% extra, on top of churn']];
-let h='<thead><tr><th>Offer</th><th>Dec MRR</th><th>Paying, Dec</th><th>Revenue 2027</th><th>Covers costs</th><th>Most money needed</th><th></th>'+OF.map(f=>'<th>'+f[1]+'<br><small>'+f[2]+'</small></th>').join('')+'</tr></thead><tbody>';
-h+=OFFERS.map(([id,name,desc])=>{const R=run(S,id),X=summary(R,S),on=id===S.offer;
-return '<tr class="'+(on?'key':'')+'"><td>'+name+'<small class="od">'+desc+'</small></td><td class="m">'+eurk(X.last.mrr)+'</td><td>'+n0(X.last.active)+'</td><td class="m">'+eurk(X.rev)+'</td><td>'+(X.be<0?'not in 2027':M[X.be])+'</td><td class="m">'+eurk(X.need)+'</td><td><button class="use" data-use="'+id+'" aria-pressed="'+on+'">'+(on?'In use':'Use')+'</button></td>'+OF.map(f=>'<td><input id="o-'+id+'-'+f[0]+'" data-o="'+id+'" data-f="'+f[0]+'" type="number" step="any" inputmode="decimal" aria-label="'+name+' '+f[1]+'"></td>').join('')+'</tr>'}).join('');
-document.getElementById('offers').innerHTML=h+'</tbody>'}
-function chart(R){
-const svg=document.getElementById('chart'),W=svg.clientWidth||600,H=300,l=52,r=10,t=14,b=26;
-const max=Math.max(1000,...R.map(x=>Math.max(x.mrr,x.cost)))*1.08;
-const x=i=>l+(W-l-r)*i/11,y=v=>t+(H-t-b)*(1-v/max);
-const step=max>16000?4000:max>8000?2000:1000;let g='';
-for(let v=0;v<=max;v+=step)g+='<line x1="'+l+'" x2="'+(W-r)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="var(--rule)"/><text x="'+(l-6)+'" y="'+(y(v)+4)+'" text-anchor="end" font-size="12" fill="var(--muted)">'+eurk(v)+'</text>';
-M.forEach((m,i)=>{if(W>480||i%2==0)g+='<text x="'+x(i)+'" y="'+(H-6)+'" text-anchor="middle" font-size="12" fill="var(--muted)">'+m+'</text>'});
-const line=(f,c,w)=>'<polyline fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linejoin="round" points="'+R.map((d,i)=>x(i)+','+y(f(d))).join(' ')+'"/>';
-g+=line(d=>d.cost,'var(--ink)',2).replace('/>',' stroke-dasharray="5 4"/>')+line(d=>d.margin,'var(--money2)',2)+line(d=>d.mrr,'var(--money)',3);
-const be=R.findIndex(d=>d.margin>=d.cost);
-if(be>=0)g+='<circle cx="'+x(be)+'" cy="'+y(R[be].margin)+'" r="6" fill="var(--mari)" stroke="var(--ink)" stroke-width="1.5"/><text x="'+Math.min(x(be)+8,W-120)+'" y="'+(y(R[be].margin)-10)+'" font-size="13" fill="var(--ink)">covers costs</text>';
-svg.innerHTML=g;
-const bs=document.getElementById('bars'),BW=bs.clientWidth||600,BH=170,bb=22;
-const mx=Math.max(4,...R.map(d=>d.newPaid))*1.1,cw=(BW-l-r)/12;let h='';
-R.forEach((d,i)=>{let acc=0;for(const [c,,col] of CH){const v=d.np[c],hh=(BH-bb-8)*v/mx;if(hh>0)h+='<rect x="'+(l+i*cw+cw*.18)+'" y="'+(BH-bb-(BH-bb-8)*acc/mx-hh)+'" width="'+(cw*.64)+'" height="'+hh+'" fill="'+col+'"/>';acc+=v}
-h+='<text x="'+(l+i*cw+cw/2)+'" y="'+(BH-bb-(BH-bb-8)*d.newPaid/mx-4)+'" text-anchor="middle" font-size="12" fill="var(--ink)">'+(d.newPaid>=0.5?n0(d.newPaid):'')+'</text>';
-if(BW>480||i%2==0)h+='<text x="'+(l+i*cw+cw/2)+'" y="'+(BH-6)+'" text-anchor="middle" font-size="12" fill="var(--muted)">'+M[i]+'</text>'});
-bs.innerHTML=h;
+function offerTable(){
+let h='<thead><tr><th>Offer</th>'+CN.map((c,i)=>'<th class="c'+i+'">Dec MRR,<br>'+c.toLowerCase()+'</th>').join('')+'<th>Paying, Dec</th><th>Covers costs</th><th>Most money<br>needed</th><th>Start to paying,<br>whole funnel</th><th></th></tr></thead><tbody>';
+const all=OFF.map(o=>({o,R:[0,1,2].map(i=>run(S,o.id,i))}));
+const best=Math.max(...all.map(x=>x.R[S.kase][11].mrr));
+h+=all.map(({o,R})=>{const X=summary(R[S.kase],S),on=o.id===S.offer,rr=R[S.kase];
+const st=rr.reduce((a,r)=>a+r.starts,0),np=rr.reduce((a,r)=>a+r.newPaid,0);
+return '<tr class="'+(on?'key':'')+'"><td>'+o.name+'</td>'+R.map((r,i)=>'<td class="m c'+i+'">'+eurk(r[11].mrr)+'</td>').join('')+'<td>'+n0(X.last.active)+'</td><td>'+(X.be<0?'not in 2027':M[X.be])+'</td><td class="m">'+eurk(X.need)+'</td><td>'+n0(st)+' → '+n0(np)+'</td><td><button class="use" data-use="'+o.id+'" aria-pressed="'+on+'">'+(on?'In use':'Use')+'</button></td></tr>'}).join('');
+$('offers').innerHTML=h+'</tbody>';
 }
 
-const FIELDS=[
-['Funnel',[['strength','Funnel strength','% of base outbound, paid, tool and organic rates'],['reply','Outbound reply rate','% of emails'],['replyStart','Reply to €1 start','% of replies'],['cpc','Paid: cost per click','€'],['clickStart','Paid: click to €1 start','% of clicks'],['leadStart','Free tool lead to €1 start','% of leads'],['seoStart','Organic visitor to €1 start','% of visitors from search and AI answers'],['refRate','Referrals','€1 starts per month, % of paying stores'],['refFrom','Referrals start in month','1 = Jan']]],
-['Conversion and retention',[['convX','Conversion strength','% of each offer\'s become-paying rate'],['churnEarly','Churn, first 3 months','% a month'],['churnLate','Churn after 3 months','% a month']]],
-['Cost to serve',[['crCost','AI cost per creative','€, incl. retries and checks'],['usage','Share of plan creatives used','% of the monthly allowance, on average'],['payFee','Payment fees','% of revenue']]],
-['Founding prices',[['foundN','Founding seats','stores'],['foundEnd','Founding ends after month','6 = June']]]];
-const TRI=[['allow','Creatives a month in each plan'],['priceF','Founding prices, € a month'],['priceS','Standard prices, € a month'],['mix1','Plan mix Jan-Jun, %'],['mix2','Plan mix Jul-Dec, %']];
-function controls(){
-let h=FIELDS.map(([t,fs])=>'<fieldset><legend>'+t+'</legend>'+fs.map(([k,a,b])=>'<label class="f"><span>'+a+'<small>'+b+'</small></span><input id="i-'+k+'" data-k="'+k+'" type="number" step="any" inputmode="decimal"></label>').join('')+'</fieldset>').join('');
-h+='<fieldset><legend>Plans and mix</legend>'+TRI.map(([k,a])=>'<div style="padding:5px 0"><span style="font-size:15px">'+a+'</span><div class="tri">'+['Starter','Growth','Scale'].map((p,i)=>'<label>'+p+'<input id="i-'+k+'-'+i+'" data-k="'+k+'" data-i="'+i+'" type="number" step="any" inputmode="decimal"></label>').join('')+'</div></div>').join('')+'</fieldset>';
-document.getElementById('ctl').innerHTML=h}
-const ROWS=[['out','Outbound emails sent'],['paid','Paid ads spend, €'],['leads','Free tool leads'],['seo','Organic visitors (search + AI answers)'],['fixed','Fixed costs, € (tools, inboxes, data, tests)']];
-function grid(R){
-let h='<thead><tr><th>Month</th>'+M.map(m=>'<th>'+m+'</th>').join('')+'<th>2027</th></tr></thead><tbody><tr class="grp"><td colspan="14">Inputs</td></tr>';
-h+=ROWS.map(([k,a])=>'<tr><td>'+a+'</td>'+M.map((m,i)=>'<td><input id="g-'+k+'-'+i+'" data-k="'+k+'" data-i="'+i+'" type="number" step="any" inputmode="numeric" aria-label="'+a+' '+m+'"></td>').join('')+'<td id="t-'+k+'"></td></tr>').join('');
-h+='<tr class="grp"><td colspan="14">Results</td></tr><tbody id="out"></tbody>';
-document.getElementById('grid').innerHTML=h}
 function results(R){
 const sum=f=>R.reduce((a,r)=>a+f(r),0);
-const L=[['Starts',r=>r.starts,n0,true],['New paying: outbound',r=>r.np.out,n0,true],['New paying: paid ads',r=>r.np.paid,n0,true],['New paying: free tools',r=>r.np.tools,n0,true],['New paying: search + AI',r=>r.np.seo,n0,true],['New paying: referrals',r=>r.np.ref,n0,true],['Paying stores',r=>r.active,n0,false,'key'],['Average price paid',r=>r.active?r.mrr/r.active:0,eur,false],['MRR',r=>r.mrr,eur,false,'key'],['Revenue incl. start fees',r=>r.rev,eur,true],['AI cost: paying stores',r=>r.storeCost,eur,true],['AI cost: starts',r=>r.startCost,eur,true],['AI + payment costs',r=>r.aic,eur,true],['Costs',r=>r.cost,eur,true],['Net this month',r=>r.net,eur,true,'n'],['Cumulative net',r=>r.cum,eur,false,'n']];
-document.getElementById('out').innerHTML=L.map(([a,f,fmt,tot,cls])=>{
-const neg=cls==='n';const mc=fmt===eur?' class="m"':'';return '<tr class="'+(cls==='key'?'key':'')+'">'+'<td>'+a+'</td>'+R.map(r=>{const v=f(r);return '<td'+(neg&&v<0?' style="color:var(--err)"':mc)+'>'+fmt(v)+'</td>'}).join('')+'<td'+mc+'>'+(tot?fmt(sum(f)):'')+'</td></tr>'}).join('');
-ROWS.forEach(([k])=>{const v=S[k].reduce((a,b)=>a+(+b||0),0);document.getElementById('t-'+k).textContent=k==='paid'||k==='fixed'?eur(v):n0(v)});
+const L=[['People who see the offer',r=>r.reachT,n0,1],['Starts',r=>r.starts,n0,1],['New paying: outbound',r=>r.np.out,n0,1],['New paying: paid ads',r=>r.np.paid,n0,1],['New paying: free tools',r=>r.np.tools,n0,1],['New paying: search + AI',r=>r.np.seo,n0,1],['New paying: referrals',r=>r.np.ref,n0,1],['Paying stores',r=>r.active,n0,0,'key'],['Average price paid',r=>r.active?r.mrr/r.active:0,eur,0],['MRR',r=>r.mrr,eur,0,'key'],['Revenue incl. start fees',r=>r.rev,eur,1],['AI cost: paying stores',r=>r.storeCost,eur,1],['AI cost: starts',r=>r.startCost,eur,1],['AI + payment costs',r=>r.aic,eur,1],['Fixed costs + paid ads',r=>r.cost,eur,1],['Net this month',r=>r.net,eur,1,'n'],['Cumulative cash',r=>r.cum,eur,0,'n']];
+$('out').innerHTML='<tr class="grp"><td colspan="14">Results</td></tr>'+L.map(([a,f,fmt,tot,cls])=>{const mc=fmt===eur?' m':'';
+return '<tr class="'+(cls==='key'?'key':'')+'"><td>'+a+'</td>'+R.map((r,i)=>{const v=f(r);return '<td data-m="'+i+'" class="'+(cls==='n'&&v<0?'neg':mc)+'">'+fmt(v)+'</td>'}).join('')+'<td class="'+mc+'">'+(tot?fmt(sum(f)):'')+'</td></tr>'}).join('');
+for(const k in S.rows){const v=S.rows[k].reduce((a,b)=>a+(+b||0),0);$('t-'+k).textContent=k==='paid'||k==='fixed'?eur(v):n0(v)}
+markSel();
 }
-function fill(){
-document.querySelectorAll('input[data-k]').forEach(el=>{const k=el.dataset.k,i=el.dataset.i,v=i!=null?S[k][i]:S[k];if(document.activeElement!==el)el.value=v});
-document.querySelectorAll('[data-p]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===preset));
-document.querySelectorAll('input[data-o]').forEach(el=>{if(document.activeElement!==el)el.value=S.of[el.dataset.o][el.dataset.f]})}
-function draw(){const R=run(S),X=summary(R,S);head(R,X);chart(R);offers();results(R);fill();document.getElementById('barleg').innerHTML=CH.map(([c,n,col])=>'<span><i style="background:'+col+'"></i>'+n+' '+n0(X.tot[c])+'</span>').join('')}
-function push(){hist.push(JSON.stringify({s:S,p:preset}));if(hist.length>50)hist.shift()}
+function markSel(){document.querySelectorAll('#grid [data-m]').forEach(td=>td.classList.toggle('sel',sel!==null&&+td.dataset.m===sel))}
 
-controls();grid();draw();
-document.addEventListener('change',e=>{const el=e.target;
-if(el.matches('input[data-o]')){const v=parseFloat(el.value);if(!isFinite(v)){fill();return}push();S=clone(S);S.of[el.dataset.o][el.dataset.f]=v;preset='';save();draw();return}
-if(!el.matches('input[data-k]'))return;
-const v=parseFloat(el.value),k=el.dataset.k,i=el.dataset.i;if(!isFinite(v)){fill();return}
-push();S=clone(S);if(i!=null)S[k][+i]=v;else S[k]=v;preset='';save();draw()});
-document.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>{push();S={...clone(BASE),...PRESETS[b.dataset.p],offer:S.offer,of:clone(S.of)};preset=b.dataset.p;save();draw()}));
-document.addEventListener('click',e=>{const b=e.target.closest('button[data-use]');if(!b)return;push();S=clone(S);S.offer=b.dataset.use;save();draw()});
-document.getElementById('undo').addEventListener('click',()=>{const v=hist.pop();if(!v)return;const o=JSON.parse(v);S=o.s;preset=o.p;save();draw()});
-document.getElementById('copy').addEventListener('click',async()=>{const t=document.getElementById('copied');try{await navigator.clipboard.writeText(JSON.stringify(S));t.textContent='Values copied'}catch(e){t.textContent='Copy was blocked here'}setTimeout(()=>t.textContent='',2500)});
-const ro=new ResizeObserver(()=>chart(run(S)));ro.observe(document.getElementById('chart'));
+/* ---------- interactive charts ---------- */
+const OCOL=['var(--money)','var(--money2)','var(--accent)','var(--ink)','var(--money3)','var(--muted)','var(--money2)'],ODSH=['','','','','','6 4','6 4'];
+const TABS={
+money:{t:'MRR against monthly costs',fmt:eurk,series:R=>[{n:'MRR',c:'var(--money)',w:3,v:R.map(r=>r.mrr)},{n:'MRR after AI cost and fees',c:'var(--money2)',w:2,v:R.map(r=>r.margin)},{n:'Fixed costs + paid ads',c:'var(--ink)',w:2,d:'5 4',v:R.map(r=>r.cost)}]},
+stores:{t:'Starts and paying stores',fmt:n0,series:R=>[{n:'Paying stores',c:'var(--money)',w:3,v:R.map(r=>r.active)},{n:'Starts',c:'var(--money2)',w:2,v:R.map(r=>r.starts)},{n:'New paying',c:'var(--accent)',w:2,v:R.map(r=>r.newPaid)}]},
+cash:{t:'Cash',fmt:eurk,series:R=>[{n:'Cumulative cash',c:'var(--money)',w:3,v:R.map(r=>r.cum)},{n:'Net this month',c:'var(--money2)',w:2,v:R.map(r=>r.net)}]},
+offers:{t:'MRR by entry offer',fmt:eurk,series:()=>{let j=0;return OFF.map(o=>{const on=o.id===S.offer,k=on?0:++j;return {n:o.name,c:on?'var(--money)':OCOL[k],d:on?'':ODSH[k],w:on?3.5:1.6,v:run(S,o.id).map(r=>r.mrr)}})}},
+cases:{t:'MRR by case',fmt:eurk,series:()=>[2,1,0].map(i=>({n:CN[i],c:['var(--money3)','var(--money)','var(--money2)'][i],d:i===0?'6 4':'',w:i===S.kase?3.5:2,v:run(S,S.offer,i).map(r=>r.mrr)}))}};
+let G={};
+function niceStep(range){const raw=range/5||1,p=Math.pow(10,Math.floor(Math.log10(raw))),f=raw/p;return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*p}
+function chart(R){
+const tab=TABS[S.tab]||TABS.money,ser=tab.series(R),vis=ser.filter(x=>!hid.has(S.tab+'|'+x.n));
+document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===S.tab));
+$('ctitle').textContent=tab.t;
+$('cleg').innerHTML=ser.map(x=>'<button class="lg" data-ser="'+x.n.replace(/"/g,'&quot;')+'" aria-pressed="'+!hid.has(S.tab+'|'+x.n)+'"><i style="'+(x.d?'border-top:2px dashed '+x.c+';background:none;height:0':'background:'+x.c)+'"></i>'+x.n+'</button>').join('');
+const svg=$('chart'),W=svg.clientWidth||600,H=320,l=58,r=14,t=14,b=28;
+const vals=vis.flatMap(x=>x.v);let mx=Math.max(0,...vals),mn=Math.min(0,...vals);if(mn>-mx*0.05)mn=0;
+const step=niceStep((mx-mn)||1);mx=Math.ceil(mx/step)*step||step;mn=Math.floor(mn/step)*step;
+const x=i=>l+(W-l-r)*i/11,y=v=>t+(H-t-b)*(1-(v-mn)/(mx-mn));
+let g='';
+if(sel!==null)g+='<rect x="'+(x(sel)-(W-l-r)/22)+'" y="'+t+'" width="'+(W-l-r)/11+'" height="'+(H-t-b)+'" fill="var(--mari-soft)"/>';
+for(let v=mn;v<=mx+1e-9;v+=step)g+='<line x1="'+l+'" x2="'+(W-r)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="'+(Math.abs(v)<1e-9&&mn<0?'var(--muted)':'var(--rule)')+'"/><text x="'+(l-6)+'" y="'+(y(v)+4)+'" text-anchor="end" font-size="12" fill="var(--muted)">'+tab.fmt(v)+'</text>';
+M.forEach((m,i)=>{if(W>480||i%2==0)g+='<text x="'+x(i)+'" y="'+(H-8)+'" text-anchor="middle" font-size="12" fill="var(--muted)">'+m+'</text>'});
+for(const s of vis)g+='<polyline fill="none" stroke="'+s.c+'" stroke-width="'+s.w+'" stroke-linejoin="round" stroke-linecap="round"'+(s.d?' stroke-dasharray="'+s.d+'"':'')+' points="'+s.v.map((v,i)=>x(i)+','+y(v)).join(' ')+'"/>';
+if(S.tab==='money'){const be=R.findIndex(d=>d.margin>=d.cost);if(be>=0&&!hid.has('money|MRR after AI cost and fees'))g+='<circle cx="'+x(be)+'" cy="'+y(R[be].margin)+'" r="6" fill="var(--mari)" stroke="var(--ink)" stroke-width="1.5"/><text x="'+Math.min(x(be)+10,W-110)+'" y="'+(y(R[be].margin)-10)+'" font-size="13" fill="var(--ink)">covers costs</text>'}
+g+='<g id="hov"></g><rect id="hit" x="'+l+'" y="'+t+'" width="'+(W-l-r)+'" height="'+(H-t-b)+'" fill="transparent"/>';
+svg.innerHTML=g;G={x,y,l,r,W,vis,fmt:tab.fmt};
 }
+function hover(e){
+const svg=$('chart'),bb=svg.getBoundingClientRect(),px=e.clientX-bb.left,{x,y,l,r,W,vis,fmt}=G;
+const i=Math.max(0,Math.min(11,Math.round((px-l)/((W-l-r)/11))));
+let g='<line x1="'+x(i)+'" x2="'+x(i)+'" y1="14" y2="292" stroke="var(--muted)" stroke-dasharray="2 3"/>';
+for(const s of vis)g+='<circle cx="'+x(i)+'" cy="'+y(s.v[i])+'" r="4.5" fill="var(--surface)" stroke="'+s.c+'" stroke-width="2.5"/>';
+$('hov').innerHTML=g;
+const rows=vis.map(s=>({s,v:s.v[i]})).sort((a,b)=>b.v-a.v);
+const tip=$('tip');tip.innerHTML='<b>'+FULL[i]+'</b>'+rows.map(o=>'<div><i style="background:'+o.s.c+'"></i><span>'+o.s.n+'</span><em>'+fmt(o.v)+'</em></div>').join('')+'<small>Click to mark '+M[i]+' in the table</small>';
+tip.hidden=false;const tw=tip.offsetWidth;tip.style.left=(x(i)+14+tw>W?x(i)-tw-14:x(i)+14)+'px';tip.style.top='18px';G.i=i}
+function bars(R){
+const bs=$('bars'),W=bs.clientWidth||600,H=190,l=58,r=14,bb=24,mx=Math.max(4,...R.map(d=>d.newPaid))*1.12,cw=(W-l-r)/12;let h='';
+R.forEach((d,i)=>{let acc=0;h+='<g data-b="'+i+'">'+(sel===i?'<rect x="'+(l+i*cw)+'" y="0" width="'+cw+'" height="'+(H-bb)+'" fill="var(--mari-soft)"/>':'');
+for(const [c,,col] of CH){const v=d.np[c],hh=(H-bb-10)*v/mx;if(hh>0)h+='<rect x="'+(l+i*cw+cw*.18)+'" y="'+(H-bb-(H-bb-10)*acc/mx-hh)+'" width="'+(cw*.64)+'" height="'+hh+'" fill="'+col+'"/>';acc+=v}
+h+='<text x="'+(l+i*cw+cw/2)+'" y="'+(H-bb-(H-bb-10)*d.newPaid/mx-5)+'" text-anchor="middle" font-size="12" fill="var(--ink)">'+(d.newPaid>=0.5?n0(d.newPaid):'')+'</text>';
+if(W>480||i%2==0)h+='<text x="'+(l+i*cw+cw/2)+'" y="'+(H-7)+'" text-anchor="middle" font-size="12" fill="var(--muted)">'+M[i]+'</text>';
+h+='<rect class="bh" x="'+(l+i*cw)+'" y="0" width="'+cw+'" height="'+(H-bb)+'" fill="transparent"/></g>'});
+bs.innerHTML=h;G.bars={l,cw,W,R};
+}
+function barHover(e){
+const{l,cw,W,R}=G.bars,bb=$('bars').getBoundingClientRect(),i=Math.max(0,Math.min(11,Math.floor((e.clientX-bb.left-l)/cw)));
+const d=R[i],tip=$('btip');tip.innerHTML='<b>'+FULL[i]+': '+n0(d.newPaid)+' new paying</b>'+CH.map(([c,n,col])=>'<div><i style="background:'+col+'"></i><span>'+n+'</span><em>'+(d.np[c]>=0.05?d.np[c].toFixed(1):'0')+'</em></div>').join('')+'<small>'+n0(d.starts)+' starts this month</small>';
+tip.hidden=false;const tw=tip.offsetWidth,cx=l+i*cw+cw;tip.style.left=(cx+8+tw>W?l+i*cw-tw-8:cx+8)+'px';tip.style.top='8px';G.bi=i}
+
+function fill(){
+document.querySelectorAll('input[data-path]').forEach(el=>{if(document.activeElement!==el)el.value=getP(el.dataset.path)});
+document.querySelectorAll('[data-case]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.case===S.kase));
+document.body.dataset.k=S.kase;$('offer').value=S.offer;
+$('v-out').textContent=S.lever.out+'%';$('v-paid').textContent=S.lever.paid+'%';$('v-price').textContent=(S.lever.price>0?'+':'')+S.lever.price+'%';
+}
+function draw(){const R=run(S),X=summary(R,S);head(R,X);chart(R);bars(R);offerTable();results(R);fill();
+$('barleg').innerHTML=CH.map(([c,n,col])=>'<span><i style="background:'+col+'"></i>'+n+' '+n0(X.tot[c])+'</span>').join('')}
+
+build();draw();
+const ch=(fn)=>{push();fn();save();draw()};
+document.addEventListener('change',e=>{const el=e.target;
+if(el.id==='offer'){ch(()=>{S.offer=el.value});return}
+if(!el.matches('input[data-path]'))return;const v=parseFloat(el.value);if(!isFinite(v)){fill();return}
+if(el.type==='range')return;ch(()=>setP(el.dataset.path,v))});
+document.addEventListener('pointerdown',e=>{if(e.target.matches('input[type=range]'))push()});
+document.addEventListener('input',e=>{const el=e.target;if(el.type!=='range')return;setP(el.dataset.path,+el.value);save();draw()});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+if(b.dataset.use)ch(()=>{S.offer=b.dataset.use});
+else if(b.dataset.case!=null)ch(()=>{S.kase=+b.dataset.case});
+else if(b.dataset.tab){S.tab=b.dataset.tab;save();draw()}
+else if(b.dataset.ser!=null){const k=S.tab+'|'+b.dataset.ser;hid.has(k)?hid.delete(k):hid.add(k);draw()}
+else if(b.id==='undo'){const v=hist.pop();if(v){S=JSON.parse(v);save();draw()}}
+else if(b.id==='reset')ch(()=>{const t=S.tab;S=clone(DEF);S.tab=t});
+else if(b.id==='copy'){const t=$('copied');navigator.clipboard.writeText(JSON.stringify(S)).then(()=>t.textContent='Values copied',()=>t.textContent='Copy was blocked here');setTimeout(()=>t.textContent='',2500)}});
+$('chart').addEventListener('pointermove',hover);
+$('chart').addEventListener('pointerleave',()=>{$('tip').hidden=true;$('hov')&&($('hov').innerHTML='')});
+$('chart').addEventListener('click',()=>{if(G.i==null)return;sel=sel===G.i?null:G.i;draw();$('tip').hidden=true});
+$('bars').addEventListener('pointermove',barHover);
+$('bars').addEventListener('pointerleave',()=>{$('btip').hidden=true});
+$('bars').addEventListener('click',()=>{if(G.bi==null)return;sel=sel===G.bi?null:G.bi;draw()});
+document.querySelectorAll('[role=tab]').forEach(b=>b.addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;const T=[...document.querySelectorAll('[role=tab]')],i=T.indexOf(b),n=T[(i+(e.key==='ArrowRight'?1:T.length-1))%T.length];n.focus();n.click()}));
+new ResizeObserver(()=>{const R=run(S);chart(R);bars(R)}).observe($('chart'));
+}
+
 </script>
 </body>
 </html>
