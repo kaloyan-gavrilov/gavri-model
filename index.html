@@ -198,12 +198,12 @@ leads:[0,0,60,100,120,140,160,180,200,200,200,100],
 seo:[0,100,200,400,600,1000,1300,1600,2000,2400,2700,3000],
 fixed:[575,625,625,970,970,970,1180,1180,1180,1180,1180,1180],
 reply:4,replyStart:30,cpc:1.2,clickStart:2.5,leadStart:5,seoStart:0.5,refRate:3,refFrom:4,convX:100,churnEarly:10,churnLate:5,
-crCost:0.25,usage:40,payFee:3,allow:[100,250,600],
+crCost:0.30,usage:60,payFee:3,allow:[30,80,200],
 mix1:[55,38,7],mix2:[45,45,10],priceF:[29,69,139],priceS:[39,99,199],foundN:100,foundEnd:6,strength:100,
 offer:'eur1',
-of:{eur1:{x:1,conv:45,delay:1,fee:1,use:25,drop:0},mbg:{x:0.55,conv:90,delay:0,fee:0,use:30,drop:25},trial:{x:1.1,conv:42,delay:1,fee:0,use:20,drop:0},preview:{x:1.25,conv:48,delay:1,fee:1,use:34,drop:0},combo:{x:1.1,conv:44,delay:1,fee:1,use:25,drop:0},pmbg:{x:0.69,conv:92,delay:0,fee:0,use:39,drop:18},free:{x:4,conv:10,delay:1,fee:0,use:10,drop:0}}};
+of:{eur1:{x:1,conv:45,delay:1,fee:1,use:20,drop:0},mbg:{x:0.55,conv:90,delay:0,fee:0,use:20,drop:25},trial:{x:1.1,conv:42,delay:1,fee:0,use:15,drop:0},preview:{x:1.25,conv:48,delay:1,fee:1,use:23,drop:0},combo:{x:1.1,conv:44,delay:1,fee:1,use:20,drop:0},pmbg:{x:0.69,conv:92,delay:0,fee:0,use:23,drop:18},free:{x:4,conv:10,delay:1,fee:0,use:10,drop:0}}};
 const PRESETS={base:{},floor:{strength:60,convX:78,churnEarly:12,churnLate:6},stretch:{strength:140,convX:111,churnEarly:8,churnLate:4}};
-const KEY='gavri-fm-2027-v5';
+const KEY='gavri-fm-2027-v6';
 const CH=[['out','Outbound','var(--money)'],['paid','Paid ads','var(--money2)'],['tools','Free tools','var(--money3)'],['seo','Search + AI answers','var(--accent)'],['ref','Referrals','var(--muted)']];
 const clone=o=>JSON.parse(JSON.stringify(o));
 let S=clone(BASE),hist=[],preset='base';
